@@ -1,0 +1,9 @@
+{
+  "speed": "normal",
+  "retry_count": 3,
+  "default_limit": 0,
+  "download_dir": "C:\\PixivDownloads",
+  "dry_run": false,
+  "ui_language": "ja",
+  "ui_theme": "light"
+}

@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+.env
+*.token
+
+# Local config: keep runtime config private, but allow a tracked example file.
+data/config.json
+!data/config.example.json
+data/history.json
+data/logs/
+downloads/
+dist/
+
+# Documentation split
+docs/internal/
+
+# .NET / WPF artifacts
+**/bin/
+**/obj/
+
+# CI and quality artifacts
+artifacts/
+TestResults/
+StrykerOutput/
+.mutmut-cache/
+htmlcov/
+.coverage
+coverage.xml

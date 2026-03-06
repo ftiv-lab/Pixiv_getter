@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixiv-getter"
+version = "0.1.0"
+description = "Pixiv bookmark / following / user artwork downloader"
+requires-python = ">=3.10"
+license = "MIT"
+
+dependencies = [
+    "PixivPy>=3.7",
+    "requests>=2.31",
+    "keyring>=25.0",
+    "tqdm>=4.60",
+    "colorama>=0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=6.0",
+    "pip-audit>=2.8",
+    "mutmut>=3.1",
+]
+token = [
+    "websocket-client>=1.6",
+]
+
+[project.scripts]
+pixiv-getter = "pixiv_getter.getter:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

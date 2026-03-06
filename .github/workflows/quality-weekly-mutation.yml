@@ -1,0 +1,168 @@
+name: Quality Weekly Mutation
+
+on:
+  schedule:
+    - cron: "0 19 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-quality:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Baseline .NET tests
+        id: baseline_dotnet
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/flaky | Out-Null
+          dotnet test .\gui\PixivGetterGui.Tests -c Release --nologo `
+            --logger "trx;LogFileName=dotnet-baseline.trx" `
+            --results-directory artifacts/flaky
+
+      - name: Baseline Python tests
+        id: baseline_python
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/flaky | Out-Null
+          python -m pytest tests -q --junitxml=artifacts/flaky/pytest-baseline.junit.xml
+
+      - name: Retry .NET tests
+        id: retry_dotnet
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dotnet test .\gui\PixivGetterGui.Tests -c Release --nologo `
+            --logger "trx;LogFileName=dotnet-retry.trx" `
+            --results-directory artifacts/flaky
+
+      - name: Retry Python tests
+        id: retry_python
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests -q --junitxml=artifacts/flaky/pytest-retry.junit.xml
+
+      - name: Detect flaky tests
+        id: flaky
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python tools/ci/detect_flaky.py `
+            --baseline-report artifacts/flaky/dotnet-baseline.trx `
+            --baseline-report artifacts/flaky/pytest-baseline.junit.xml `
+            --retry-report artifacts/flaky/dotnet-retry.trx `
+            --retry-report artifacts/flaky/pytest-retry.junit.xml `
+            --output artifacts/flaky/flaky-summary.md `
+            --fail-on-persistent
+          Get-Content artifacts/flaky/flaky-summary.md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Install Stryker.NET
+        shell: pwsh
+        run: |
+          dotnet tool install --global dotnet-stryker --version 4.*
+
+      - name: Run Stryker.NET mutation tests
+        id: stryker
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/mutation | Out-Null
+          dotnet stryker `
+            -tp gui/PixivGetterGui.Tests/PixivGetterGui.Tests.csproj `
+            -p PixivGetterGui.csproj `
+            --threshold-high 70 `
+            --threshold-low 60 `
+            --break-at 60 `
+            --concurrency 2 `
+            -r Progress `
+            -r Html `
+            -r Json `
+            -O artifacts/mutation/stryker `
+            -m "**/*.cs" `
+            -m "!**/obj/**" `
+            -m "!**/bin/**"
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-weekly-artifacts
+          path: |
+            artifacts/
+            StrykerOutput/
+          if-no-files-found: warn
+
+      - name: Enforce weekly gates
+        if: always()
+        shell: pwsh
+        run: |
+          $flakyOutcome = "${{ steps.flaky.outcome }}"
+          $strykerOutcome = "${{ steps.stryker.outcome }}"
+          if ($flakyOutcome -ne "success" -or $strykerOutcome -ne "success") {
+            Write-Error "Weekly quality gate failed. flaky=$flakyOutcome stryker=$strykerOutcome"
+            exit 1
+          }
+
+  python-mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run Python mutation tests (mutmut)
+        id: mutmut
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts/mutation
+          python -m mutmut run --paths-to-mutate src/pixiv_getter/i18n.py --runner "python -m pytest tests/test_i18n.py -q" | tee artifacts/mutation/mutmut.log
+
+      - name: Upload Python mutation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-weekly-python-mutation
+          path: |
+            artifacts/mutation/
+            .mutmut-cache/
+          if-no-files-found: warn

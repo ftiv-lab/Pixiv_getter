@@ -1,0 +1,124 @@
+name: PR Fast Lane
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fast-lane:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Validate i18n keys
+        shell: pwsh
+        run: |
+          python tools/ci/check_i18n_keys.py --repo-root .
+
+      - name: Build WPF GUI
+        shell: pwsh
+        run: |
+          dotnet build .\gui\PixivGetterGui -c Release --nologo
+
+      - name: Run .NET tests
+        id: dotnet_tests
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/testresults | Out-Null
+          dotnet test .\gui\PixivGetterGui.Tests -c Release --nologo `
+            --logger "trx;LogFileName=dotnet.trx" `
+            --results-directory artifacts/testresults
+
+      - name: Run Python tests
+        id: python_tests
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/testresults | Out-Null
+          python -m pytest tests -q --junitxml=artifacts/testresults/pytest.junit.xml
+
+      - name: Publish packaged GUI artifact
+        id: packaged_publish
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dotnet publish .\gui\PixivGetterGui\PixivGetterGui.csproj -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o .\dist\PixivGetterGui
+
+      - name: Run packaged smoke
+        id: packaged_smoke
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\release\run_packaged_smoke.ps1 -SkipPublish
+
+      - name: Summarize packaged smoke
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path artifacts/smoke/packaged/summary.txt) {
+            "## Packaged Smoke" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Get-Content artifacts/smoke/packaged/summary.txt | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+
+      - name: Summarize test reports
+        if: always()
+        shell: pwsh
+        run: |
+          python tools/ci/summarize_test_reports.py `
+            --report artifacts/testresults/dotnet.trx `
+            --report artifacts/testresults/pytest.junit.xml `
+            --output artifacts/testresults/test-summary.md
+          Get-Content artifacts/testresults/test-summary.md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-fast-lane-artifacts
+          path: artifacts/
+          if-no-files-found: warn
+
+      - name: Enforce test success
+        if: always()
+        shell: pwsh
+        run: |
+          $dotnetOutcome = "${{ steps.dotnet_tests.outcome }}"
+          $pythonOutcome = "${{ steps.python_tests.outcome }}"
+          $packagedPublishOutcome = "${{ steps.packaged_publish.outcome }}"
+          $packagedSmokeOutcome = "${{ steps.packaged_smoke.outcome }}"
+          if ($dotnetOutcome -ne "success" -or $pythonOutcome -ne "success" -or $packagedPublishOutcome -ne "success" -or $packagedSmokeOutcome -ne "success") {
+            Write-Error "Test failures detected. dotnet=$dotnetOutcome python=$pythonOutcome packagedPublish=$packagedPublishOutcome packagedSmoke=$packagedSmokeOutcome"
+            exit 1
+          }

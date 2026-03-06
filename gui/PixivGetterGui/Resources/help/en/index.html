@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixiv Getter Help</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Pixiv Getter Help</h1>
+      <div class="subtitle">Personal use only &mdash; Please comply with Pixiv Terms of Service</div>
+    </div>
+  </header>
+
+  <nav>
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#about">Introduction</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#basic">Basic Usage</a></li>
+      <li><a href="#modes">Mode Details</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#dnd">URL Drag &amp; Drop</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#license">Licenses</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================== -->
+  <section id="about">
+    <h2>1. Introduction</h2>
+    <p>
+      <strong>Pixiv Getter</strong> is a personal-use tool for batch downloading illustrations
+      and bookmarks from Pixiv. It consists of a Python CLI backend and a WPF GUI frontend.
+    </p>
+    <div class="warning-box">
+      This tool is intended for personal use only. Please comply with Pixiv's Terms of Service
+      and avoid excessive access. Redistribution of downloaded works is prohibited.
+    </div>
+    <h3>Features</h3>
+    <ul>
+      <li>Batch bookmark download (bookmarks)</li>
+      <li>Download new illustrations from followed users (following)</li>
+      <li>Batch download illustrations from a specific user (user)</li>
+      <li>Download individual illustrations (illust)</li>
+      <li>Dry Run mode (preview without downloading)</li>
+      <li>Task queue for sequential execution</li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="setup">
+    <h2>2. Setup</h2>
+    <p>Follow these steps to set up the environment for first-time use.</p>
+
+    <h3>2.1 Requirements</h3>
+    <ul>
+      <li>Python 3.13 recommended (3.10 or later supported)</li>
+      <li>.NET 8.0 Runtime</li>
+      <li>Pixiv account</li>
+    </ul>
+
+    <h3>2.2 Python Environment Setup</h3>
+    <ol class="steps">
+      <li>Open a terminal in the project root directory</li>
+      <li>Create a virtual environment:
+        <pre><code>python -m venv .venv</code></pre>
+      </li>
+      <li>Activate the virtual environment:
+        <pre><code>.venv\Scripts\activate</code></pre>
+      </li>
+      <li>Install the package:
+        <pre><code>pip install -e .</code></pre>
+      </li>
+    </ol>
+
+    <h3>2.3 Pixiv Authentication Token Setup</h3>
+    <div class="info-box">
+      A <strong>Refresh Token</strong> is required to access the Pixiv API.
+      The setup wizard below will guide you through the process.
+    </div>
+    <ol class="steps">
+      <li>Run the following command in the terminal:
+        <pre><code>python -m pixiv_getter --setup</code></pre>
+      </li>
+      <li>Follow the on-screen instructions to log in to Pixiv via browser</li>
+      <li>The Refresh Token will be securely stored automatically (using keyring)</li>
+    </ol>
+
+    <h3>2.4 Verify Authentication</h3>
+    <p>
+      Open the Settings panel (gear icon) and check the "Authentication" section.
+      If it shows "Authenticated", you are ready to go.
+    </p>
+  </section>
+
+  <!-- ============================== -->
+  <section id="basic">
+    <h2>3. Basic Usage</h2>
+    <p>The basic download workflow is as follows:</p>
+
+    <ol class="steps">
+      <li>
+        <strong>Select a Mode</strong><br>
+        Choose a mode from the dropdown at the top of the window
+        (bookmarks / following / user / illust).
+      </li>
+      <li>
+        <strong>Enter an ID</strong><br>
+        Enter the target User ID or Illustration ID.
+        You can also paste a Pixiv URL directly.
+      </li>
+      <li>
+        <strong>Set a Limit</strong> (optional)<br>
+        Set the maximum number of items to download. Use 0 for unlimited.
+      </li>
+      <li>
+        <strong>Add Task</strong><br>
+        Click "Add Task" to add the job to the queue.
+        You can add multiple tasks to run them sequentially.
+      </li>
+      <li>
+        <strong>Start</strong><br>
+        Click "Start" to begin processing the queued tasks.
+        Monitor progress via the progress bar and log panel.
+      </li>
+    </ol>
+
+    <div class="info-box">
+      For your first run, we recommend enabling <strong>Dry Run mode</strong> (in Settings).
+      This will preview the target items without actually downloading them.
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <section id="modes">
+    <h2>4. Mode Details</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Description</th>
+          <th>ID Required</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>bookmarks</code></td>
+          <td>Download bookmarked illustrations of a user</td>
+          <td>User ID (use your own ID to get your bookmarks)</td>
+        </tr>
+        <tr>
+          <td><code>following</code></td>
+          <td>Download new illustrations from users you follow</td>
+          <td>Not required (uses your followed users automatically)</td>
+        </tr>
+        <tr>
+          <td><code>user</code></td>
+          <td>Download all illustrations posted by a specific user</td>
+          <td>Target User ID</td>
+        </tr>
+        <tr>
+          <td><code>illust</code></td>
+          <td>Download a single illustration</td>
+          <td>Illustration ID</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Restrict (Visibility)</h3>
+    <p>
+      In <code>bookmarks</code> mode, you can filter by visibility:
+    </p>
+    <ul>
+      <li><strong>(default)</strong> &mdash; All bookmarks</li>
+      <li><strong>public</strong> &mdash; Public bookmarks only</li>
+      <li><strong>private</strong> &mdash; Private bookmarks only</li>
+    </ul>
+
+    <h3>URL Patterns and Mode Mapping</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>URL Pattern</th>
+          <th>Auto-detected Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pixiv.net/artworks/12345678</code></td>
+          <td>illust (ID: 12345678)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/users/12345</code></td>
+          <td>user (ID: 12345)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/users/12345/bookmarks</code></td>
+          <td>bookmarks (ID: 12345)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/en/artworks/12345678</code></td>
+          <td>illust (ID: 12345678) &mdash; English URL supported</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================== -->
+  <section id="settings">
+    <h2>5. Settings</h2>
+    <p>
+      Click the gear icon on the main window to open the Settings panel.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Setting</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Download Folder</td>
+          <td>Destination folder for downloaded files</td>
+          <td><code>downloads</code></td>
+        </tr>
+        <tr>
+          <td>Default Speed</td>
+          <td>Delay between API requests (fast / normal / slow)</td>
+          <td><code>normal</code></td>
+        </tr>
+        <tr>
+          <td>Default Retry</td>
+          <td>Number of retries on download failure</td>
+          <td><code>3</code></td>
+        </tr>
+        <tr>
+          <td>Default Limit</td>
+          <td>Maximum number of items per run</td>
+          <td><code>5</code></td>
+        </tr>
+        <tr>
+          <td>Language</td>
+          <td>GUI display language (Japanese / English)</td>
+          <td>Japanese</td>
+        </tr>
+        <tr>
+          <td>Theme</td>
+          <td>Light / Dark theme toggle</td>
+          <td>Light</td>
+        </tr>
+        <tr>
+          <td>Dry Run</td>
+          <td>When enabled, skips actual file downloads</td>
+          <td>Enabled</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box">
+      About speed settings:
+      <strong>fast</strong> uses shorter intervals and may trigger rate limiting by Pixiv.
+      <strong>normal</strong> is recommended for regular use.
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <section id="dnd">
+    <h2>6. URL Drag &amp; Drop</h2>
+    <p>
+      You can drag a URL from your browser's address bar or a Pixiv link
+      and drop it onto the main window. The mode and ID will be automatically configured.
+    </p>
+
+    <h3>How to Use</h3>
+    <ol class="steps">
+      <li>Open a Pixiv page in your browser</li>
+      <li>Drag the URL from the address bar</li>
+      <li>Drop it onto the Pixiv Getter main window</li>
+      <li>The mode and ID will be set automatically</li>
+    </ol>
+
+    <h3>Supported URLs</h3>
+    <ul>
+      <li><code>https://www.pixiv.net/artworks/12345678</code> &rarr; illust mode</li>
+      <li><code>https://www.pixiv.net/users/12345</code> &rarr; user mode</li>
+      <li><code>https://www.pixiv.net/users/12345/bookmarks</code> &rarr; bookmarks mode</li>
+      <li>English URLs (with <code>/en/</code>) are also supported</li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="troubleshooting">
+    <h2>7. Troubleshooting</h2>
+
+    <h3>"Python not found" message</h3>
+    <p>
+      The Python virtual environment may not be set up correctly.
+      Run the following commands in the project root:
+    </p>
+    <pre><code>python -m venv .venv
+.venv\Scripts\activate
+pip install -e .</code></pre>
+
+    <h3>"Not authenticated" message</h3>
+    <p>
+      The Refresh Token has not been configured. Run the setup command:
+    </p>
+    <pre><code>python -m pixiv_getter --setup</code></pre>
+
+    <h3>Download stops midway</h3>
+    <ul>
+      <li>Try changing the speed setting to <code>slow</code> to increase the delay between requests</li>
+      <li>Pixiv may be rate-limiting your access. Wait a while before retrying</li>
+      <li>Check your network connection</li>
+    </ul>
+
+    <h3>"Check failed" for authentication</h3>
+    <ul>
+      <li>The Refresh Token may have expired</li>
+      <li>Re-run <code>python -m pixiv_getter --setup</code> to refresh the token</li>
+    </ul>
+
+    <h3>Log File Location</h3>
+    <p>
+      Detailed logs are stored in the following locations:
+    </p>
+    <ul>
+      <li>Primary: <code>logs/</code> folder inside the application directory</li>
+      <li>Fallback: <code>%LOCALAPPDATA%\PixivGetterGui\logs\</code></li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="license">
+    <h2>8. Licenses</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Library</th>
+          <th>License</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>.NET 8.0 / WPF</td><td>MIT</td></tr>
+        <tr><td>MaterialDesignInXamlToolkit</td><td>MIT</td></tr>
+        <tr><td>pixivpy3</td><td>MIT</td></tr>
+        <tr><td>Python</td><td>PSF License</td></tr>
+        <tr><td>keyring</td><td>MIT</td></tr>
+        <tr><td>requests</td><td>Apache 2.0</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Pixiv Getter &mdash; Personal use only
+  </footer>
+
+</div>
+</body>
+</html>

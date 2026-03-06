@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixiv Getter ヘルプ</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Pixiv Getter ヘルプ</h1>
+      <div class="subtitle">個人利用のみ — Pixiv の利用規約を遵守してご利用ください</div>
+    </div>
+  </header>
+
+  <nav>
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#about">はじめに</a></li>
+      <li><a href="#setup">セットアップ</a></li>
+      <li><a href="#basic">基本操作</a></li>
+      <li><a href="#modes">各モード詳細</a></li>
+      <li><a href="#settings">設定画面</a></li>
+      <li><a href="#dnd">URL ドラッグ&amp;ドロップ</a></li>
+      <li><a href="#troubleshooting">トラブルシューティング</a></li>
+      <li><a href="#license">ライセンス</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================== -->
+  <section id="about">
+    <h2>1. はじめに</h2>
+    <p>
+      <strong>Pixiv Getter</strong> は、Pixiv のイラストやブックマークを一括ダウンロードするための
+      個人利用ツールです。Python CLI バックエンドと WPF GUI フロントエンドで構成されています。
+    </p>
+    <div class="warning-box">
+      このツールは個人利用を目的としています。Pixiv の利用規約を必ず遵守し、
+      過度なアクセスを避けてください。ダウンロードした作品の再配布は禁止です。
+    </div>
+    <h3>対応機能</h3>
+    <ul>
+      <li>ブックマーク一括ダウンロード (bookmarks)</li>
+      <li>フォロー中ユーザーの新着イラストダウンロード (following)</li>
+      <li>特定ユーザーのイラスト一括ダウンロード (user)</li>
+      <li>個別イラストのダウンロード (illust)</li>
+      <li>Dry Run モード（実際にはダウンロードしない確認モード）</li>
+      <li>タスクキューによる順次実行</li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="setup">
+    <h2>2. セットアップ</h2>
+    <p>初回利用時は、以下の手順で環境を準備してください。</p>
+
+    <h3>2.1 必要な環境</h3>
+    <ul>
+      <li>Python 3.13 推奨（3.10 以上をサポート）</li>
+      <li>.NET 8.0 ランタイム</li>
+      <li>Pixiv アカウント</li>
+    </ul>
+
+    <h3>2.2 Python 環境の構築</h3>
+    <ol class="steps">
+      <li>プロジェクトルートでターミナルを開きます</li>
+      <li>仮想環境を作成します：
+        <pre><code>python -m venv .venv</code></pre>
+      </li>
+      <li>仮想環境を有効化します：
+        <pre><code>.venv\Scripts\activate</code></pre>
+      </li>
+      <li>パッケージをインストールします：
+        <pre><code>pip install -e .</code></pre>
+      </li>
+    </ol>
+
+    <h3>2.3 Pixiv 認証トークンの設定</h3>
+    <div class="info-box">
+      Pixiv API にアクセスするには <strong>Refresh Token</strong> が必要です。
+      以下のセットアップウィザードが取得をガイドします。
+    </div>
+    <ol class="steps">
+      <li>ターミナルで以下を実行します：
+        <pre><code>python -m pixiv_getter --setup</code></pre>
+      </li>
+      <li>画面の指示に従い、ブラウザで Pixiv にログインします</li>
+      <li>取得した Refresh Token が自動的に安全に保存されます（keyring 使用）</li>
+    </ol>
+
+    <h3>2.4 認証状態の確認</h3>
+    <p>
+      GUI の設定画面（歯車アイコン）を開き、「認証」セクションで状態を確認できます。
+      「認証済み」と表示されていれば準備完了です。
+    </p>
+  </section>
+
+  <!-- ============================== -->
+  <section id="basic">
+    <h2>3. 基本操作</h2>
+    <p>基本的なダウンロードの流れは以下の通りです。</p>
+
+    <ol class="steps">
+      <li>
+        <strong>モードを選択</strong><br>
+        画面上部のドロップダウンから、実行するモードを選びます
+        （bookmarks / following / user / illust）
+      </li>
+      <li>
+        <strong>ID を入力</strong><br>
+        対象のユーザー ID またはイラスト ID を入力します。
+        Pixiv の URL をそのまま貼り付けることもできます。
+      </li>
+      <li>
+        <strong>上限数を設定</strong>（任意）<br>
+        ダウンロード件数の上限を設定します。0 で無制限です。
+      </li>
+      <li>
+        <strong>タスク追加</strong><br>
+        「タスク追加」ボタンでキューに登録します。
+        複数のタスクを追加してまとめて実行できます。
+      </li>
+      <li>
+        <strong>開始</strong><br>
+        「開始」ボタンでキュー内のタスクを順次実行します。
+        進捗バーとログで進行状況を確認できます。
+      </li>
+    </ol>
+
+    <div class="info-box">
+      初回は <strong>Dry Run モード</strong>（設定画面で有効化）でテストすることをお勧めします。
+      実際のダウンロードは行わず、処理対象の確認だけを行います。
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <section id="modes">
+    <h2>4. 各モード詳細</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>モード</th>
+          <th>説明</th>
+          <th>ID の指定</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>bookmarks</code></td>
+          <td>指定ユーザーのブックマーク一覧をダウンロード</td>
+          <td>ユーザー ID（自分の ID でブックマーク取得）</td>
+        </tr>
+        <tr>
+          <td><code>following</code></td>
+          <td>フォロー中ユーザーの新着イラストをダウンロード</td>
+          <td>不要（自動的に自分のフォローを使用）</td>
+        </tr>
+        <tr>
+          <td><code>user</code></td>
+          <td>特定ユーザーの投稿イラスト一覧をダウンロード</td>
+          <td>対象ユーザー ID</td>
+        </tr>
+        <tr>
+          <td><code>illust</code></td>
+          <td>個別のイラストをダウンロード</td>
+          <td>イラスト ID</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>公開範囲（Restrict）</h3>
+    <p>
+      <code>bookmarks</code> モードでは公開範囲を選べます：
+    </p>
+    <ul>
+      <li><strong>(default)</strong> — 全てのブックマーク</li>
+      <li><strong>public</strong> — 公開ブックマークのみ</li>
+      <li><strong>private</strong> — 非公開ブックマークのみ</li>
+    </ul>
+
+    <h3>URL パターンとモードの対応</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>URL パターン</th>
+          <th>自動設定されるモード</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pixiv.net/artworks/12345678</code></td>
+          <td>illust (ID: 12345678)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/users/12345</code></td>
+          <td>user (ID: 12345)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/users/12345/bookmarks</code></td>
+          <td>bookmarks (ID: 12345)</td>
+        </tr>
+        <tr>
+          <td><code>pixiv.net/en/artworks/12345678</code></td>
+          <td>illust (ID: 12345678) ※英語版URLにも対応</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================== -->
+  <section id="settings">
+    <h2>5. 設定画面</h2>
+    <p>
+      メイン画面の歯車アイコンをクリックして設定画面を開きます。
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>設定項目</th>
+          <th>説明</th>
+          <th>デフォルト</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ダウンロード先</td>
+          <td>ダウンロードファイルの保存先フォルダ</td>
+          <td><code>downloads</code></td>
+        </tr>
+        <tr>
+          <td>既定速度</td>
+          <td>リクエスト間の待機時間（fast / normal / slow）</td>
+          <td><code>normal</code></td>
+        </tr>
+        <tr>
+          <td>既定リトライ回数</td>
+          <td>ダウンロード失敗時の再試行回数</td>
+          <td><code>3</code></td>
+        </tr>
+        <tr>
+          <td>既定上限</td>
+          <td>1回の実行で処理するイラスト数の上限</td>
+          <td><code>5</code></td>
+        </tr>
+        <tr>
+          <td>言語</td>
+          <td>GUIの表示言語（日本語 / English）</td>
+          <td>日本語</td>
+        </tr>
+        <tr>
+          <td>テーマ</td>
+          <td>ライト / ダークテーマの切替</td>
+          <td>ライト</td>
+        </tr>
+        <tr>
+          <td>Dry Run</td>
+          <td>有効にすると実際のダウンロードをスキップ</td>
+          <td>有効</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box">
+      速度設定について：
+      <strong>fast</strong> はリクエスト間隔が短くアクセス制限を受ける可能性があります。
+      通常は <strong>normal</strong> を推奨します。
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <section id="dnd">
+    <h2>6. URL ドラッグ&amp;ドロップ</h2>
+    <p>
+      ブラウザのアドレスバーや Pixiv のリンクをメイン画面にドラッグ&amp;ドロップすると、
+      URL から自動的にモードと ID を設定できます。
+    </p>
+
+    <h3>使い方</h3>
+    <ol class="steps">
+      <li>ブラウザで Pixiv のページを開きます</li>
+      <li>アドレスバーの URL をドラッグします</li>
+      <li>Pixiv Getter のメイン画面にドロップします</li>
+      <li>モードと ID が自動的に設定されます</li>
+    </ol>
+
+    <h3>対応 URL</h3>
+    <ul>
+      <li><code>https://www.pixiv.net/artworks/12345678</code> → illust モード</li>
+      <li><code>https://www.pixiv.net/users/12345</code> → user モード</li>
+      <li><code>https://www.pixiv.net/users/12345/bookmarks</code> → bookmarks モード</li>
+      <li>英語版 URL（<code>/en/</code> 付き）にも対応</li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="troubleshooting">
+    <h2>7. トラブルシューティング</h2>
+
+    <h3>「Python が見つかりません」と表示される</h3>
+    <p>
+      Python 仮想環境が正しく構築されていない可能性があります。
+      プロジェクトルートで以下を実行してください：
+    </p>
+    <pre><code>python -m venv .venv
+.venv\Scripts\activate
+pip install -e .</code></pre>
+
+    <h3>「未認証」と表示される</h3>
+    <p>
+      Refresh Token が設定されていません。以下を実行してセットアップしてください：
+    </p>
+    <pre><code>python -m pixiv_getter --setup</code></pre>
+
+    <h3>ダウンロードが途中で止まる</h3>
+    <ul>
+      <li>速度設定を <code>slow</code> に変更してリクエスト間隔を長くしてみてください</li>
+      <li>Pixiv 側のアクセス制限の可能性があります。しばらく時間を置いてからリトライしてください</li>
+      <li>ネットワーク接続を確認してください</li>
+    </ul>
+
+    <h3>「認証確認に失敗しました」と表示される</h3>
+    <ul>
+      <li>Refresh Token の有効期限が切れている可能性があります</li>
+      <li><code>python -m pixiv_getter --setup</code> を再実行してトークンを更新してください</li>
+    </ul>
+
+    <h3>ログファイルの場所</h3>
+    <p>
+      詳細なログは以下のフォルダに保存されます：
+    </p>
+    <ul>
+      <li>通常: アプリケーションフォルダ内の <code>logs/</code></li>
+      <li>フォールバック: <code>%LOCALAPPDATA%\PixivGetterGui\logs\</code></li>
+    </ul>
+  </section>
+
+  <!-- ============================== -->
+  <section id="license">
+    <h2>8. ライセンス</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ライブラリ</th>
+          <th>ライセンス</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>.NET 8.0 / WPF</td><td>MIT</td></tr>
+        <tr><td>MaterialDesignInXamlToolkit</td><td>MIT</td></tr>
+        <tr><td>pixivpy3</td><td>MIT</td></tr>
+        <tr><td>Python</td><td>PSF License</td></tr>
+        <tr><td>keyring</td><td>MIT</td></tr>
+        <tr><td>requests</td><td>Apache 2.0</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Pixiv Getter &mdash; 個人利用のみ
+  </footer>
+
+</div>
+</body>
+</html>

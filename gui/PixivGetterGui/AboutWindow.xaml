@@ -1,0 +1,76 @@
+﻿<Window x:Class="PixivGetterGui.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:loc="clr-namespace:PixivGetterGui.Localization"
+        Style="{StaticResource MaterialDesignWindow}"
+        Title="{Binding [about.window_title], Source={x:Static loc:LocalizationService.Instance}}"
+        SizeToContent="Height"
+        Width="460"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="Image" Width="32" Height="32"
+                                         VerticalAlignment="Center" Margin="0,0,12,0"
+                                         Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                <StackPanel>
+                    <TextBlock Text="{Binding [about.title], Source={x:Static loc:LocalizationService.Instance}}"
+                               FontSize="22" FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                    <TextBlock x:Name="VersionText" Text="Version"
+                               FontSize="12" Opacity="0.8"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <materialDesign:Card Grid.Row="1" UniformCornerRadius="6"
+                             Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{Binding [about.notice.title], Source={x:Static loc:LocalizationService.Instance}}"
+                           FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding [about.notice.item1], Source={x:Static loc:LocalizationService.Instance}}"
+                           TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Text="{Binding [about.notice.item2], Source={x:Static loc:LocalizationService.Instance}}"
+                           TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Text="{Binding [about.notice.item3], Source={x:Static loc:LocalizationService.Instance}}"
+                           TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Text="{Binding [about.notice.item4], Source={x:Static loc:LocalizationService.Instance}}"
+                           TextWrapping="Wrap" FontSize="12" />
+            </StackPanel>
+        </materialDesign:Card>
+
+        <materialDesign:Card Grid.Row="2" UniformCornerRadius="6" Padding="12">
+            <StackPanel>
+                <TextBlock Text="{Binding [about.section.license], Source={x:Static loc:LocalizationService.Instance}}"
+                           FontWeight="SemiBold" FontSize="12"
+                           Opacity="0.8" Margin="0,0,0,6" />
+                <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.78">
+                    <Run>.NET 8.0 (MIT) / WPF (MIT)</Run>
+                    <LineBreak />
+                    <Run>MaterialDesignInXamlToolkit (MIT)</Run>
+                    <LineBreak />
+                    <Run>pixivpy3 (MIT) / Python (PSF License)</Run>
+                    <LineBreak />
+                    <Run>keyring (MIT) / requests (Apache 2.0)</Run>
+                </TextBlock>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <Button Grid.Row="3"
+                Content="{Binding [about.button.close], Source={x:Static loc:LocalizationService.Instance}}"
+                Width="90" Height="32"
+                HorizontalAlignment="Right" Margin="0,12,0,0"
+                Style="{StaticResource MaterialDesignOutlinedButton}"
+                Click="OnCloseClick" />
+    </Grid>
+</Window>
