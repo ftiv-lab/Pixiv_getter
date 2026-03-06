@@ -19,7 +19,7 @@ def _repo_root_from_script() -> Path:
 
 
 def _load_json_keys(path: Path) -> set[str]:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError(f"Expected JSON object in {path}")
     return {str(k) for k in data.keys()}
