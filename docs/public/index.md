@@ -16,5 +16,4 @@ This directory contains public-facing documentation for the project.
 
 ## Notes
 
-- Detailed planning and internal review material lives under `docs/internal/`
-- Local runtime files such as `data/config.json`, `downloads/`, `dist/`, and `artifacts/` are not part of the public docs surface
+- Local runtime files such as `data/config.json`, `downloads/`, `dist/`, and `artifacts/` are created on your machine and are not committed to the public repository

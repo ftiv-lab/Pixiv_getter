@@ -14,24 +14,25 @@ Current GUI features include:
 - drag and drop for Pixiv URLs
 - diagnostics logging
 
+Run these commands from the repository root unless noted otherwise.
+
 ## Build the GUI from Source
 
 ```powershell
-cd O:\Tkinter\Pixiv_getter\gui\PixivGetterGui
-dotnet build -c Release
-dotnet run -c Release
+dotnet build gui/PixivGetterGui -c Release
+dotnet run --project gui/PixivGetterGui -c Release
 ```
 
 ## Useful Local Smoke Check
 
 ```powershell
-dotnet run -- --autorun-bookmarks-dry-run
+dotnet run --project gui/PixivGetterGui -c Release -- --autorun-bookmarks-dry-run
 ```
 
 ## Build a Packaged Windows Artifact
 
 ```powershell
-O:\Tkinter\Pixiv_getter\gui\publish.bat
+.\gui\publish.bat
 ```
 
 Output:
@@ -46,14 +47,14 @@ At the moment, the GUI expects one of these:
 
 - a future bundled runtime
 - a configured Python path
-- or the repository `.venv`
+- or a repository-local `.venv`
 
 For configuration defaults, the GUI can read:
 
 - `data/config.json`
 - or fall back to `data/config.example.json`
 
-## Packaged Smoke
+## Contributor / Release Validation
 
 Full smoke:
 

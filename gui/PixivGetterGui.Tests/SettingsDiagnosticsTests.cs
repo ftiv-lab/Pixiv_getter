@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -105,10 +106,12 @@ public class SettingsDiagnosticsTests
 
     private sealed class FakeEnvironmentResolver : IEnvironmentResolver
     {
-        public ResolvedPythonEnvironment? ResolvePythonEnvironment()
-            => new(@"O:\Tkinter\Pixiv_getter", @"O:\Tkinter\Pixiv_getter\.venv\Scripts\python.exe", "test");
+        private static readonly string StubRoot = Path.Combine(Path.GetTempPath(), "PixivGetterGui.Tests", "SettingsDiagnostics");
 
-        public string ResolveWorkingRoot() => @"O:\Tkinter\Pixiv_getter";
+        public ResolvedPythonEnvironment? ResolvePythonEnvironment()
+            => new(StubRoot, Path.Combine(StubRoot, ".venv", "Scripts", "python.exe"), "test");
+
+        public string ResolveWorkingRoot() => StubRoot;
     }
 
     private static Task RunOnStaAsync(Func<Task> action)

@@ -6,15 +6,21 @@
 - Python `3.13` recommended, `3.10+` supported
 - Internet access for Pixiv API usage
 
-## 1. Create a Virtual Environment
+## 1. Clone the Repository
 
 ```powershell
-cd O:\Tkinter\Pixiv_getter
+git clone https://github.com/ftiv-lab/Pixiv_getter.git
+cd Pixiv_getter
+```
+
+## 2. Create a Virtual Environment
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\activate
 ```
 
-## 2. Install the Project
+## 3. Install the Project
 
 For normal local use:
 
@@ -29,7 +35,7 @@ For development:
 pip install -e ".[dev,token]"
 ```
 
-## 3. Create a Local Config File
+## 4. Create a Local Config File
 
 The repository tracks a safe example file:
 
@@ -43,6 +49,7 @@ Copy-Item data\config.example.json data\config.json
 
 If `data/config.json` is missing, the app can still read defaults from `data/config.example.json`.
 Saving settings later will create or update `data/config.json`.
+If `download_dir` is left blank, the app uses the local `downloads\` folder.
 
 Then adjust values such as:
 
@@ -51,7 +58,7 @@ Then adjust values such as:
 - `ui_language`
 - `ui_theme`
 
-## 4. Obtain a Pixiv Refresh Token
+## 5. Obtain a Pixiv Refresh Token
 
 Possible flows:
 
@@ -64,7 +71,7 @@ After obtaining the token, save it to Windows keyring:
 python -m pixiv_getter --setup
 ```
 
-## 5. Run the CLI
+## 6. Run the CLI
 
 Examples:
 
@@ -76,7 +83,7 @@ python -m pixiv_getter --mode bookmarks --dry-run
 python -m pixiv_getter --mode bookmarks --dry-run --json-output --limit 5
 ```
 
-## 6. Basic Validation
+## Optional Contributor Validation
 
 ```powershell
 pytest tests -v

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -204,7 +205,7 @@ public class MainViewModelLoadingTests
     {
         public ResolvedPythonEnvironment? ResolvePythonEnvironment() => null;
 
-        public string ResolveWorkingRoot() => @"O:\Tkinter\Pixiv_getter";
+        public string ResolveWorkingRoot() => Path.Combine(Path.GetTempPath(), "PixivGetterGui.Tests", "MainViewModelLoading");
     }
 
     private static Task RunOnStaAsync(Func<Task> action)

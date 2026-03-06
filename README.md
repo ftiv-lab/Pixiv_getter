@@ -6,14 +6,13 @@ This project currently contains:
 
 - a Python CLI backend
 - a C# WPF GUI frontend
-- local test / diagnostics tooling
+- local diagnostics tooling
 - packaged smoke checks for Windows builds
-- a public/internal documentation split
 
 ## Status
 
 - Development preview
-- Source-first project, suitable for local use and technical validation
+- Source-first project for local use and technical validation
 - Not yet a polished one-click end-user release
 - Current packaged GUI build does **not** bundle a Python runtime
 
@@ -46,21 +45,26 @@ This project currently contains:
 
 ## Quick Start
 
-1. Create and activate a virtual environment
-   - `cd O:\Tkinter\Pixiv_getter`
+1. Clone the repository and enter the project directory
+   - `git clone https://github.com/ftiv-lab/Pixiv_getter.git`
+   - `cd Pixiv_getter`
+2. Create and activate a virtual environment
    - `python -m venv .venv`
    - `.\.venv\Scripts\activate`
-2. Install the project
+3. Install the project
    - `python -m pip install --upgrade pip`
    - `pip install -e ".[token]"`
-3. Obtain and save your Pixiv refresh token
+4. Create a local config from the public example
+   - `Copy-Item data\config.example.json data\config.json`
+   - If `download_dir` is left blank, the default local `downloads\` folder is used
+5. Obtain and save your Pixiv refresh token
    - Obtain a refresh token using your preferred flow
    - Example options:
-     - `gppt login-headless`
-     - `python get_token.py`
+      - `gppt login-headless`
+      - `python get_token.py`
    - Save it with:
-     - `python -m pixiv_getter --setup`
-4. Run a mode
+      - `python -m pixiv_getter --setup`
+6. Run a mode
    - Bookmarks: `python -m pixiv_getter --mode bookmarks`
    - Following: `python -m pixiv_getter --mode following --speed slow`
    - Specific user: `python -m pixiv_getter --mode user --id 12345`
@@ -90,19 +94,18 @@ This project currently contains:
 
 Build from source:
 
-- `cd O:\Tkinter\Pixiv_getter\gui\PixivGetterGui`
-- `dotnet build -c Release`
-- `dotnet run -c Release`
+- `dotnet build gui/PixivGetterGui -c Release`
+- `dotnet run --project gui/PixivGetterGui -c Release`
 
 Useful local check:
 
-- `dotnet run -- --autorun-bookmarks-dry-run`
+- `dotnet run --project gui/PixivGetterGui -c Release -- --autorun-bookmarks-dry-run`
 
 ## Packaged Windows Build
 
 Build a self-contained WPF artifact:
 
-- `O:\Tkinter\Pixiv_getter\gui\publish.bat`
+- `.\gui\publish.bat`
 
 Output:
 
@@ -113,9 +116,22 @@ Current limitation:
 - The packaged GUI is smoke-tested, but Python is still expected to be available separately through:
   - a bundled runtime in the future
   - a configured Python path
-  - or the repository `.venv`
+  - or a repository-local `.venv`
 
-## Packaged Smoke
+## Troubleshooting
+
+- Crash logs:
+  - `gui/PixivGetterGui/bin/*/net8.0-windows/logs/`
+  - `%LocalAppData%/PixivGetterGui/logs/`
+
+## For Contributors
+
+- Development extras: `pip install -e ".[dev,token]"`
+- Python tests: `pytest tests -v`
+- .NET tests: `dotnet test gui/PixivGetterGui.Tests -c Release`
+- i18n integrity: `python tools/ci/check_i18n_keys.py --repo-root .`
+
+### Packaged Smoke
 
 Full packaged smoke:
 
@@ -139,14 +155,7 @@ Artifacts:
 - `artifacts/smoke/packaged/summary.txt`
 - `artifacts/smoke/packaged/detail.log`
 
-## Testing
-
-- Python: `pytest tests -v`
-- .NET: `dotnet test gui/PixivGetterGui.Tests -c Release`
-- i18n integrity: `python tools/ci/check_i18n_keys.py --repo-root .`
-- Development extras: `pip install -e ".[dev,token]"`
-
-## Quality Gates (Local)
+### Quality Gates (Local)
 
 - .NET coverage:
   - `dotnet test gui/PixivGetterGui.Tests -c Release --collect:"XPlat Code Coverage" --results-directory artifacts/testresults`
@@ -155,13 +164,13 @@ Artifacts:
 - Coverage gate:
   - `python tools/ci/enforce_coverage_gate.py --dotnet artifacts/coverage/dotnet-coverage.xml --python artifacts/coverage/python-coverage.xml --dotnet-threshold 75 --python-threshold 85`
 
-## CI Lanes
+### CI Lanes
 
 - `PR Fast Lane`: build + tests + i18n key integrity checks + packaged publish/smoke
 - `Quality Nightly`: coverage reports + threshold gate + pip-audit
 - `Quality Weekly Mutation`: flaky detection + Stryker.NET mutation run
 
-## Repository Layout
+### Repository Layout
 
 - `src/pixiv_getter/`: Python backend
 - `gui/PixivGetterGui/`: WPF GUI
@@ -169,7 +178,6 @@ Artifacts:
 - `tests/`: Python tests
 - `tools/release/`: release and smoke scripts
 - `docs/public/`: public-facing documentation
-- `docs/internal/`: local internal planning and review documents
 
 ## Responsible Use
 
@@ -181,8 +189,3 @@ Artifacts:
 
 - MIT
 - See `LICENSE`
-
-## Crash Logs
-
-- Primary: `gui/PixivGetterGui/bin/*/net8.0-windows/logs/`
-- Fallback: `%LocalAppData%/PixivGetterGui/logs/`

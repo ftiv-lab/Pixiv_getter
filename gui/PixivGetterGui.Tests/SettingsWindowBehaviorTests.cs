@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using PixivGetterGui.Services;
@@ -46,9 +47,11 @@ public class SettingsWindowBehaviorTests
 
     private sealed class FakeEnvironmentResolver : IEnvironmentResolver
     {
-        public ResolvedPythonEnvironment? ResolvePythonEnvironment()
-            => new(@"O:\Tkinter\Pixiv_getter", @"O:\Tkinter\Pixiv_getter\.venv\Scripts\python.exe", "test");
+        private static readonly string StubRoot = Path.Combine(Path.GetTempPath(), "PixivGetterGui.Tests", "SettingsWindowBehavior");
 
-        public string ResolveWorkingRoot() => @"O:\Tkinter\Pixiv_getter";
+        public ResolvedPythonEnvironment? ResolvePythonEnvironment()
+            => new(StubRoot, Path.Combine(StubRoot, ".venv", "Scripts", "python.exe"), "test");
+
+        public string ResolveWorkingRoot() => StubRoot;
     }
 }
